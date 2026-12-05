@@ -1,0 +1,54 @@
+/**
+* @author      Jeremy Simon Thornton
+* @copyright   2026 Jeremy Simon Thornton
+*
+* @url https://stanislavs.org/helppc/int_33.html
+*
+* INT 33h - Mouse Function Calls
+* + provided by a resident mouse driver (MOUSE.COM / MOUSE.SYS), i.e. not by DOS or the BIOS
+* + API defined by the Microsoft Mouse driver (1983), copied by Logitech, Mouse Systems, CuteMouse et al. as the de facto standard
+* + function number occupies all of AX rather than AH
+* + a mickey is nominally 1/200 inch; the real value depends on the mouse and the driver's sensitivity settings
+* + in 320x200 modes the driver reports X in a 0..639 virtual range
+* + for additional information see vendor documentation
+*/
+#ifndef MOUSE_SERVICES_H
+#define MOUSE_SERVICES_H
+
+// 0   Mouse Reset/Get Mouse Installed Flag
+// 1   Show Mouse Cursor
+// 2   Hide Mouse Cursor
+// 3   Get Mouse Position and Button Status
+// 4   Set Mouse Cursor Position
+// 5   Get Mouse Button Press Information
+// 6   Get Mouse Button Release Information
+// 7   Set Mouse Horizontal Min/Max Position
+// 8   Set Mouse Vertical Min/Max Position
+// 9   Set Mouse Graphics Cursor
+// A   Set Mouse Text Cursor
+// B   Read Mouse Motion Counters
+// C   Set Mouse User Defined Subroutine and Input Mask
+// D   Mouse Light Pen Emulation On
+// E   Mouse Light Pen Emulation Off
+// F   Set Mouse Mickey Pixel Ratio
+// 10  Mouse Conditional OFF
+// 13  Set Mouse Double Speed Threshold
+// 14  Swap interrupt subroutines
+// 15  Get mouse driver state and memory requirements
+// 16  Save mouse driver state
+// 17  Restore mouse driver state
+// 18  Set alternate subroutine call mask and address
+// 19  Get user alternate interrupt address
+// 1A  Set mouse sensitivity
+// 1B  Get mouse sensitivity
+// 1C  Set mouse interrupt rate (InPort only)
+// 1D  Set mouse CRT page
+// 1E  Get mouse CRT page
+// 1F  Disable mouse driver
+// 20  Enable mouse driver
+// 21  Reset mouse software
+// 22  Set language for messages
+// 23  Get language number
+// 24  Get driver version, mouse type & IRQ number
+
+#endif
