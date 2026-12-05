@@ -16,6 +16,7 @@
 #define MOUSE_SERVICES_H
 
 // 0   Mouse Reset/Get Mouse Installed Flag
+
 // 1   Show Mouse Cursor
 // 2   Hide Mouse Cursor
 // 3   Get Mouse Position and Button Status
