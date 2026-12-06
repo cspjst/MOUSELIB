@@ -50,7 +50,10 @@ uint16_t mouse_reset_get_installed_flag(uint16_t* button_count);
 // 1E  Get mouse CRT page
 // 1F  Disable mouse driver
 // 20  Enable mouse driver
+
 // 21  Reset mouse software
+uint16_t mouse_reset_software(uint16_t* button_count);
+
 // 22  Set language for messages
 // 23  Get language number
 // 24  Get driver version, mouse type & IRQ number

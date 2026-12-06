@@ -55,3 +55,54 @@ NOVEC:  xor     ax, ax
 END:
     }
 }
+
+/**
+ * INT 33,21 - Reset Mouse Software
+ * AX = 0021h
+ * on return:
+ *	AX = FFFFh  mouse driver installed and software reset performed
+ *	     0021h  function not supported, or no driver (AX unchanged)
+ *	BX = button count, same conventions as INT 33,0:
+ *	     FFFFh  two buttons (Microsoft driver)
+ *	     0002h  two buttons (some later/compatible drivers)
+ *	     0003h  three buttons (Mouse Systems, Logitech, CuteMouse with 3-button mouse)
+ *	     BX is undefined when AX = 0021h
+ *
+ * @note history:
+ * + introduced with Microsoft Mouse driver 6.0 (1986)
+ * + an AX of 0021h cannot distinguish an older driver from no driver,
+ * so fall back to INT 33,0 to tell them apart
+ *
+ * @note resets driver software state as INT 33,0 but without resetting the mouse hardware:
+ * + mouse is positioned to screen center
+ * + mouse cursor is reset and hidden
+ * + no interrupts are enabled (mask = 0)
+ * + double speed threshold set to 64 mickeys per second
+ * + horizontal mickey to pixel ratio (8 to 8)
+ * + vertical mickey to pixel ratio (16 to 8)
+ * + max width and height are set to maximum for video mode
+ */
+uint16_t mouse_reset_software(uint16_t* button_count) {
+    // __watcall returns AX
+    __asm{
+        .8086
+        mov     si, MOUSE_IVT_SEG                   ; interrupt vector table mouse handler address
+        mov     ds, si
+        mov     si, MOUSE_IVT_OFF                   ; first defined by microsoft 1982
+        mov     cx, [si]                            ; handler offset
+        mov     dx, [si + 2]                        ; handler segment
+        or      cx, dx
+        jz      NOVEC
+        mov     ax, MOUSE_RESET_SOFTWARE
+        int     MOUSE_SERVICE                       ; safe to call
+        test    ax, ax
+        jns     END                                 ; function not supported, or no driver
+        lds     si, button_count
+        cmp     ax, MOUSE_INSTALLED
+        jne     NMS                                 ; not a microsoft 2 button mouse
+        mov     bx, 2
+NMS:    mov     [si], bx                            ; logitech and others return actual button count
+NOVEC:
+END:
+    }
+}

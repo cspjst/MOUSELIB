@@ -18,6 +18,7 @@
 
 #define MOUSE_NOT_INSTALLED                                 0x0000
 #define MOUSE_INSTALLED                                     0xFFFF
+#define MOUSE_SW_RESET_UNSUPPORTED                          0x0021
 
 #define MOUSE_RESET_GET_INSTALLED_FLAG                      0x0000
 #define MOUSE_SHOW_CURSOR                                   0x0001
