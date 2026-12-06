@@ -3,7 +3,7 @@
 
 #define MOUSE_VERSION_MAJOR  0
 #define MOUSE_VERSION_MINOR  0
-#define MOUSE_VERSION_PATCH  2
+#define MOUSE_VERSION_PATCH  3
 
 /**
  * single comparable value: 0xMMmm (major high byte, minor low byte)
@@ -11,7 +11,7 @@
  */
 #define MOUSE_VERSION        ((MOUSE_VERSION_MAJOR << 8) | MOUSE_VERSION_MINOR)
 
-#define MOUSE_VERSION_STRING "0.0.2"
+#define MOUSE_VERSION_STRING "0.0.3"
 
 //#define MOUSE_MIN_BIOS_VERSION 0x0009
 

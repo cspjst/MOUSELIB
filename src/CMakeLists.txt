@@ -2,7 +2,7 @@
 cmake_minimum_required(VERSION 3.10)
 
 # Toolchain (DOS / I86 / wcl) comes from cmk.sh -D flags.
-project(MOUSELIB VERSION 0.0.2 LANGUAGES C)
+project(MOUSELIB VERSION 0.0.3 LANGUAGES C)
 
 # Compiler options
 # Reference: https://users.pja.edu.pl/~jms/qnx/help/watcom/compiler-tools/cpopts.html
@@ -39,6 +39,7 @@ file(GLOB TEST_SOURCES
     CONFIGURE_DEPENDS
     *.c
     MOUSE/*.c
+    TEST/*.c
 )
 
 # Versioning

@@ -119,6 +119,30 @@ TEST/fast: .SYMBOLIC
 TEST/fast:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/build
 
+MOUSE/mouse_services.obj: .SYMBOLIC
+MOUSE/mouse_services.obj: MOUSE/mouse_services.c.obj
+
+# target to build an object file
+MOUSE/mouse_services.c.obj: .SYMBOLIC
+MOUSE/mouse_services.c.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/MOUSE/mouse_services.c.obj
+
+MOUSE/mouse_services.i: .SYMBOLIC
+MOUSE/mouse_services.i: MOUSE/mouse_services.c.i
+
+# target to preprocess a source file
+MOUSE/mouse_services.c.i: .SYMBOLIC
+MOUSE/mouse_services.c.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/MOUSE/mouse_services.c.i
+
+MOUSE/mouse_services.s: .SYMBOLIC
+MOUSE/mouse_services.s: MOUSE/mouse_services.c.s
+
+# target to generate assembly for a file
+MOUSE/mouse_services.c.s: .SYMBOLIC
+MOUSE/mouse_services.c.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/MOUSE/mouse_services.c.s
+
 MOUSE/mouse_version.obj: .SYMBOLIC
 MOUSE/mouse_version.obj: MOUSE/mouse_version.c.obj
 
@@ -142,6 +166,30 @@ MOUSE/mouse_version.s: MOUSE/mouse_version.c.s
 MOUSE/mouse_version.c.s: .SYMBOLIC
 MOUSE/mouse_version.c.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/MOUSE/mouse_version.c.s
+
+TEST/test_mouse.obj: .SYMBOLIC
+TEST/test_mouse.obj: TEST/test_mouse.c.obj
+
+# target to build an object file
+TEST/test_mouse.c.obj: .SYMBOLIC
+TEST/test_mouse.c.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/TEST/test_mouse.c.obj
+
+TEST/test_mouse.i: .SYMBOLIC
+TEST/test_mouse.i: TEST/test_mouse.c.i
+
+# target to preprocess a source file
+TEST/test_mouse.c.i: .SYMBOLIC
+TEST/test_mouse.c.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/TEST/test_mouse.c.i
+
+TEST/test_mouse.s: .SYMBOLIC
+TEST/test_mouse.s: TEST/test_mouse.c.s
+
+# target to generate assembly for a file
+TEST/test_mouse.c.s: .SYMBOLIC
+TEST/test_mouse.c.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/TEST/test_mouse.c.s
 
 main.obj: .SYMBOLIC
 main.obj: main.c.obj
@@ -177,9 +225,15 @@ help:
 	@echo "... edit_cache"
 	@echo "... rebuild_cache"
 	@echo "... TEST"
+	@echo "... MOUSE/mouse_services.obj"
+	@echo "... MOUSE/mouse_services.i"
+	@echo "... MOUSE/mouse_services.s"
 	@echo "... MOUSE/mouse_version.obj"
 	@echo "... MOUSE/mouse_version.i"
 	@echo "... MOUSE/mouse_version.s"
+	@echo "... TEST/test_mouse.obj"
+	@echo "... TEST/test_mouse.i"
+	@echo "... TEST/test_mouse.s"
 	@echo "... main.obj"
 	@echo "... main.i"
 	@echo "... main.s"

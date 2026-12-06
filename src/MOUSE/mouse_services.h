@@ -15,7 +15,10 @@
 #ifndef MOUSE_SERVICES_H
 #define MOUSE_SERVICES_H
 
+#include <stdint.h>
+
 // 0   Mouse Reset/Get Mouse Installed Flag
+uint16_t mouse_reset_get_installed_flag(uint16_t* button_count);
 
 // 1   Show Mouse Cursor
 // 2   Hide Mouse Cursor

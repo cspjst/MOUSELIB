@@ -1,0 +1,57 @@
+#include "mouse_services.h"
+
+#include "mouse_services_constants.h"
+
+/**
+ * INT 33,0 - Mouse Reset/Get Mouse Installed Flag
+ * (a full hardware reset is slow - it can take a second or more on some drivers)
+ * AX = 0000h
+ * on return:
+ *	AX = 0000h  mouse driver not installed
+ *	     FFFFh  mouse driver installed
+ *	BX = button count, but not reliably a plain number:
+ *	     FFFFh  two buttons (Microsoft driver)
+ *	     0000h  other than two buttons (Microsoft driver)
+ *	     0002h  two buttons (some later/compatible drivers)
+ *	     0003h  three buttons (Mouse Systems, Logitech, CuteMouse with 3-button mouse)
+ *
+ * @note history:
+ * + 1982: Mouse Systems PC Mouse, the first PC mouse; 3 buttons, optical, own protocol
+ * + 1983: Microsoft Mouse and MOUSE.COM, which defined the INT 33h API
+ * + Logitech and Mouse Systems drivers emulate the MS API but report 3 buttons in BX
+ *
+ * @note resets mouse to default driver values ():
+ * + mouse is positioned to screen center
+ * + mouse cursor is reset and hidden
+ * + no interrupts are enabled (mask = 0)
+ * + double speed threshold set to 64 mickeys per second
+ * + horizontal mickey to pixel ratio (8 to 8)
+ * + vertical mickey to pixel ratio (16 to 8)
+ * + max width and height are set to maximum for video mode
+ */
+uint16_t mouse_reset_get_installed_flag(uint16_t* button_count) {
+    // __watcall returns AX
+    __asm{
+        .8086
+        mov     ax, MOUSE_NOT_INSTALLED             ; default return value
+        mov     si, MOUSE_IVT_SEG                   ; interrupt vector table mouse handler address
+        mov     ds, si
+        mov     si, MOUSE_IVT_OFF                   ; first defined by microsoft 1982
+        mov     cx, [si]                            ; handler offset
+        mov     dx, [si + 2]                        ; handler segment
+        or      cx, dx
+        jz      NOVEC
+        mov     ax, MOUSE_RESET_GET_INSTALLED_FLAG
+        int     MOUSE_SERVICE                       ; safe to call
+        test    ax, ax
+        jz      END                                 ; no mouse driver installed
+        lds     si, button_count
+        cmp     ax, MOUSE_INSTALLED
+        jne     NMS                                 ; not a microsoft 2 button mouse
+        mov     bx, 2
+NMS:    mov     [si], bx                            ; logitech and others return actual button count
+        jmp     END
+NOVEC:  xor     ax, ax
+END:
+    }
+}

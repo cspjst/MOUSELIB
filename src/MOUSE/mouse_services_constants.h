@@ -13,10 +13,12 @@
 
 #define MOUSE_SERVICE                                       0x33
 
+#define MOUSE_IVT_SEG                                       0x0000
+#define MOUSE_IVT_OFF                                       0x00CC
+
 #define MOUSE_NOT_INSTALLED                                 0x0000
 #define MOUSE_INSTALLED                                     0xFFFF
 
-// MOUSE SERVICES AX FOR 0x33
 #define MOUSE_RESET_GET_INSTALLED_FLAG                      0x0000
 #define MOUSE_SHOW_CURSOR                                   0x0001
 #define MOUSE_HIDE_CURSOR                                   0x0002
