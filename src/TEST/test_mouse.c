@@ -11,7 +11,7 @@
 #include <assert.h>
 
 #include "../MOUSE/mouse_services.h"
-#include "../MOUSE/mouse_services_constants.h"
+#include "../MOUSE/mouse_constants.h"
 #include "../MOUSE/mouse_version.h"
 
 #define BX_SENTINEL 0x1234

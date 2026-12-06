@@ -1,6 +1,6 @@
 #include "mouse_services.h"
 
-#include "mouse_services_constants.h"
+#include "mouse_constants.h"
 
 /**
  * INT 33,0 - Mouse Reset/Get Mouse Installed Flag
