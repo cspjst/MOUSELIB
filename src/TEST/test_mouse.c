@@ -93,8 +93,28 @@ void test_mouse_reset_software() {
     printf("mouse reset software tests passed\n\n");
 }
 
+void test_mouse_get_driver_info() {
+    static const char* types[] = { "?", "bus", "serial", "InPort", "PS/2", "HP" };
+    mouse_driver_info_t info;
+
+    printf("Testing get driver version, type & IRQ (fn 24h)...\n");
+
+    mouse_get_driver_info(&info);
+
+    if (info.minor == 0xEF && info.major == 0xBE &&
+        info.irq   == 0xAD && info.type  == 0xDE) {
+        printf("not supported (DEADBEEF): driver older than 6.26 or absent\n\n");
+        return;
+    }
+
+    printf("version: %X.%02X\n", info.major, info.minor);
+    printf("type:    %u (%s)\n", info.type, info.type <= 5 ? types[info.type] : "unknown");
+    printf("IRQ:     %u%s\n\n", info.irq, info.irq == 0 ? " (PS/2)" : "");
+}
+
 void test_mouse() {
     test_mouse_reset_get_installed_flag();
     test_mouse_reset_software();
+    test_mouse_get_driver_info();
     printf("MOUSELIB v %s Pass.\n", mouse_version_string());
 }

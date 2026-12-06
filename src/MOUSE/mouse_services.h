@@ -17,6 +17,8 @@
 
 #include <stdint.h>
 
+#include "mouse_types.h"
+
 // 0   Mouse Reset/Get Mouse Installed Flag
 uint16_t mouse_reset_get_installed_flag(uint16_t* button_count);
 
@@ -56,6 +58,8 @@ uint16_t mouse_reset_software(uint16_t* button_count);
 
 // 22  Set language for messages
 // 23  Get language number
+
 // 24  Get driver version, mouse type & IRQ number
+void mouse_get_driver_info(mouse_driver_info_t* info);
 
 #endif

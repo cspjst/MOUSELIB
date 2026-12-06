@@ -106,3 +106,28 @@ NOVEC:
 END:
     }
 }
+
+/**
+ * INT 33,24 - Get Driver Version, Mouse Type & IRQ Number
+ * AX = 0024h
+ * on return:
+ *	BH = major version
+ *	BL = minor version (BCD, e.g. BX = 0820h is 8.20)
+ *	CH = mouse type:
+ *	     1  bus
+ *	     2  serial
+ *	     3  InPort
+ *	     4  PS/2
+ *	     5  HP
+ *	CL = IRQ number:
+ *	     0     PS/2
+ *	     2..7  bus, serial, InPort, HP
+ *	BX, CX unchanged if not supported
+ *
+ * @note history:
+ * + introduced with Microsoft Mouse driver 6.26
+ * + INT 33,21 unsupported implies INT 33,24 unsupported, but not the reverse (6.0 to 6.25)
+ */
+void mouse_get_driver_info(mouse_driver_info_t* info) {
+
+}
