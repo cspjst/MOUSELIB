@@ -1,7 +1,6 @@
 #include "mouse_services.h"
 
 #include "mouse_constants.h"
-#include <errno.h>
 #include <stdint.h>
 #include <assert.h>
 
