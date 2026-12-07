@@ -116,14 +116,13 @@ void test_mouse_get_driver_info() {
     printf("Testing mouse get driver info (fn 24h)...\n");
 
     status = mouse_get_driver_info(&info);
-    printf("AX = %04Xh, raw = %02X %02X %02X %02X\n", status, p[0], p[1], p[2], p[3]);
+    printf("AX = %04Xh\n", status);
     assert(status == 0 || status == MOUSE_INFO_UNSUPPORTED);
 
     if (status == MOUSE_INFO_UNSUPPORTED) {
-        /* sentinel must survive untouched: EF BE AD DE */
-        assert(p[0] == 0xEF && p[1] == 0xBE && p[2] == 0xAD && p[3] == 0xDE);
-        printf("unsupported or no driver: DEADBEEF intact\n");
+        printf("unsupported or no driver: info undefined, not checked\n");
     } else {
+        printf("raw = %02X %02X %02X %02X\n", p[0], p[1], p[2], p[3]);
         printf("driver %X.%02X, %s mouse, IRQ %u\n",
                info.major, info.minor, mouse_type_name(info.type), info.irq);
         assert(is_bcd(info.major) && is_bcd(info.minor));

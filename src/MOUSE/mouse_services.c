@@ -137,10 +137,9 @@ uint16_t mouse_get_driver_info(mouse_driver_info_t* info) {
     __asm {
         .8086
         xor     bx, bx
-        mov     cx, bx
         mov     ax, MOUSE_GET_DRIVER_VERSION_TYPE_IRQ
         int     MOUSE_SERVICE
-        or      cx, bx                      ; unchanged
+        test    bx, bx                      ; unchanged
         jz      END                         ; return AX = 24h
         lds     di, info
         mov     [di], bx
