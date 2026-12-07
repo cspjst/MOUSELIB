@@ -60,6 +60,6 @@ uint16_t mouse_reset_software(uint16_t* button_count);
 // 23  Get language number
 
 // 24  Get driver version, mouse type & IRQ number
-void mouse_get_driver_info(mouse_driver_info_t* info);
+uint16_t mouse_get_driver_info(mouse_driver_info_t* info);
 
 #endif

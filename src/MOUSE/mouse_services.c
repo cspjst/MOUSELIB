@@ -1,6 +1,9 @@
 #include "mouse_services.h"
 
 #include "mouse_constants.h"
+#include <errno.h>
+#include <stdint.h>
+#include <assert.h>
 
 /**
  * INT 33,0 - Mouse Reset/Get Mouse Installed Flag
@@ -31,6 +34,7 @@
  */
 uint16_t mouse_reset_get_installed_flag(uint16_t* button_count) {
     // __watcall returns AX
+    assert(button_count);
     __asm{
         .8086
         mov     ax, MOUSE_NOT_INSTALLED             ; default return value
@@ -83,7 +87,7 @@ END:
  * + max width and height are set to maximum for video mode
  */
 uint16_t mouse_reset_software(uint16_t* button_count) {
-    // __watcall returns AX
+    assert(button_count);
     __asm{
         .8086
         mov     si, MOUSE_IVT_SEG                   ; interrupt vector table mouse handler address
@@ -97,11 +101,11 @@ uint16_t mouse_reset_software(uint16_t* button_count) {
         int     MOUSE_SERVICE                       ; safe to call
         test    ax, ax
         jns     END                                 ; function not supported, or no driver
-        lds     si, button_count
+        lds     di, button_count
         cmp     ax, MOUSE_INSTALLED
         jne     NMS                                 ; not a microsoft 2 button mouse
         mov     bx, 2
-NMS:    mov     [si], bx                            ; logitech and others return actual button count
+NMS:    mov     [di], bx                            ; logitech and others return actual button count
 NOVEC:
 END:
     }
@@ -128,6 +132,20 @@ END:
  * + introduced with Microsoft Mouse driver 6.26
  * + INT 33,21 unsupported implies INT 33,24 unsupported, but not the reverse (6.0 to 6.25)
  */
-void mouse_get_driver_info(mouse_driver_info_t* info) {
-
+uint16_t mouse_get_driver_info(mouse_driver_info_t* info) {
+    assert(info);
+    __asm {
+        .8086
+        xor     bx, bx
+        mov     cx, bx
+        mov     ax, MOUSE_GET_DRIVER_VERSION_TYPE_IRQ
+        int     MOUSE_SERVICE
+        or      cx, bx                      ; unchanged
+        jz      END                         ; return AX = 24h
+        lds     di, info
+        mov     [di], bx
+        mov     [di + 2], cx
+        xor     ax, ax                      ; success
+END:
+    }
 }

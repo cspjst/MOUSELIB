@@ -93,23 +93,45 @@ void test_mouse_reset_software() {
     printf("mouse reset software tests passed\n\n");
 }
 
+static const char* mouse_type_name(uint8_t t) {
+    switch (t) {
+        case 1: return "bus";
+        case 2: return "serial";
+        case 3: return "InPort";
+        case 4: return "PS/2";
+        case 5: return "HP";
+        default: return "unknown";
+    }
+}
+
+static int is_bcd(uint8_t b) {
+    return (b & 0x0F) <= 9 && (b >> 4) <= 9;
+}
+
 void test_mouse_get_driver_info() {
-    static const char* types[] = { "?", "bus", "serial", "InPort", "PS/2", "HP" };
     mouse_driver_info_t info;
+    uint8_t* p = (uint8_t*)&info;
+    uint16_t status;
 
-    printf("Testing get driver version, type & IRQ (fn 24h)...\n");
+    printf("Testing mouse get driver info (fn 24h)...\n");
 
-    mouse_get_driver_info(&info);
+    status = mouse_get_driver_info(&info);
+    printf("AX = %04Xh, raw = %02X %02X %02X %02X\n", status, p[0], p[1], p[2], p[3]);
+    assert(status == 0 || status == MOUSE_INFO_UNSUPPORTED);
 
-    if (info.minor == 0xEF && info.major == 0xBE &&
-        info.irq   == 0xAD && info.type  == 0xDE) {
-        printf("not supported (DEADBEEF): driver older than 6.26 or absent\n\n");
-        return;
+    if (status == MOUSE_INFO_UNSUPPORTED) {
+        /* sentinel must survive untouched: EF BE AD DE */
+        assert(p[0] == 0xEF && p[1] == 0xBE && p[2] == 0xAD && p[3] == 0xDE);
+        printf("unsupported or no driver: DEADBEEF intact\n");
+    } else {
+        printf("driver %X.%02X, %s mouse, IRQ %u\n",
+               info.major, info.minor, mouse_type_name(info.type), info.irq);
+        assert(is_bcd(info.major) && is_bcd(info.minor));
+        assert(info.type >= 1 && info.type <= 5);
+        assert(info.irq == 0 || (info.irq >= 2 && info.irq <= 7));
     }
 
-    printf("version: %X.%02X\n", info.major, info.minor);
-    printf("type:    %u (%s)\n", info.type, info.type <= 5 ? types[info.type] : "unknown");
-    printf("IRQ:     %u%s\n\n", info.irq, info.irq == 0 ? " (PS/2)" : "");
+    printf("mouse get driver info tests passed\n\n");
 }
 
 void test_mouse() {
