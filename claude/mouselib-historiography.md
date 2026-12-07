@@ -27,7 +27,7 @@ CGALIB was approaching sprites and drag and drop, and RETROLIB had no mouse libr
 ### 1.4 What was decided, and by whom
 Jeremy's conventions, recorded in CLAUDE.md: pointer parameters are asserted non-NULL; fn 24h returns 0 or `MOUSE_INFO_UNSUPPORTED` (24h); no hexspeak sentinels. Results go into a packed `mouse_driver_info_t {minor, major, irq, type}`, laid out so BX and CX can be stored as two words. Tests in `src/TEST/test_mouse.c` are assert-based, print registers, and check a BCD version, type 1..5, and IRQ 0 or 2..7.
 
-**Contradicts current docs:** CLAUDE.md still says fn 24h preloads CX = 0 so that CH = 0 means "not written". Since `3f36cf3` the code zeroes BX and tests BX only.
+**Docs caught up:** CLAUDE.md once said fn 24h preloads CX = 0 so that CH = 0 means "not written". It now matches the code since `3f36cf3`: BX zeroed before the call, BX = 0 after it means not supported. *(Corrected 7 Dec 2026.)*
 
 **What it adds up to:** detection that is safe on a bare machine, and a driver-info call that is honest about drivers too old to answer.
 
