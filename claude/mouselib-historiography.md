@@ -1,0 +1,100 @@
+# MOUSELIB historiography
+
+Why MOUSELIB is the way it is: what was tried, what the driver and the hardware said, and who decided. Chapters run in date order; times are GMT (UTC in December). Earlier chapters are only changed to correct facts.
+
+MOUSELIB is the INT 33h member of RETROLIB, C99 and 8086 asm under Open Watcom, large model, for the IBM PC, XT and clones. It exists because CGALIB's playing-card blitter needs a mouse: the goal of both libraries right now is drag and drop of cards in CGA high res.
+
+---
+
+## 1. Founding, and the first three functions (5–7 Dec 2026) *(reconstruction)*
+
+No chat from these days survives, so this chapter is rebuilt from the commits, the code comments and CLAUDE.md.
+
+### 1.1 The problem as it appeared
+CGALIB was approaching sprites and drag and drop, and RETROLIB had no mouse library. The first job was the dull, necessary one: find out whether a driver is there, reset it, and find out what it is.
+
+### 1.2 What was built
+- 5 Dec: repo, README with the ANSI-shadow banner, CMake DOS build and version scaffolding in the same pattern as the sibling libraries, and `mouse_constants.h` (then `mouse_services_constants.h`) listing the Microsoft INT 33h functions. Functions 11h and 12h were left out on purpose: they are vendor extensions (PC Mouse), not part of the Microsoft API.
+- 6 Dec: fn 00h reset / installed flag, then fn 21h software reset (version bumped to 0.0.4), then the fn 24h API scaffolding.
+- 7 Dec: fn 24h status handling and a fix to its availability check.
+
+### 1.3 What the driver and its history said
+- **Don't call a null vector.** Fn 00h and 21h read the INT 33h vector at 0000:00CCh first and only issue the `INT` if it is non-null. On a machine with no driver loaded, an `INT 33h` through a zero vector jumps to 0000:0000.
+- **BX is not a button count.** Fn 00h returns FFFFh for a Microsoft two-button mouse, 0000h for "other" on MS drivers, and an honest 2 or 3 from Logitech, Mouse Systems and CuteMouse. The library normalises FFFFh to 2 and passes the rest through.
+- **Fn 21h can't tell "old driver" from "no driver".** Both leave AX = 0021h, so a caller falls back to fn 00h (the code comment records that 21h arrived with MS driver 6.0, 1986).
+- **Fn 24h** (MS driver 6.26) returns version, type and IRQ, and leaves registers unchanged when unsupported. The first version preloaded CX = 0 and tested CX|BX; commit `3f36cf3` changed it to zero only BX and test BX alone, on the grounds that a real driver never reports version 0.00.
+
+### 1.4 What was decided, and by whom
+Jeremy's conventions, recorded in CLAUDE.md: pointer parameters are asserted non-NULL; fn 24h returns 0 or `MOUSE_INFO_UNSUPPORTED` (24h); no hexspeak sentinels. Results go into a packed `mouse_driver_info_t {minor, major, irq, type}`, laid out so BX and CX can be stored as two words. Tests in `src/TEST/test_mouse.c` are assert-based, print registers, and check a BCD version, type 1..5, and IRQ 0 or 2..7.
+
+**Contradicts current docs:** CLAUDE.md still says fn 24h preloads CX = 0 so that CH = 0 means "not written". Since `3f36cf3` the code zeroes BX and tests BX only.
+
+**What it adds up to:** detection that is safe on a bare machine, and a driver-info call that is honest about drivers too old to answer.
+
+**Sources:** git log `3385650`..`37f265d` (5–7 Dec 2026); `src/MOUSE/mouse_services.c` comments; `CLAUDE.md` (MOUSELIB state, Dec 2026, v0.0.4).
+
+---
+
+## 2. Making Zed speak 8086 (7 Dec 2026, 19:20–20:15)
+
+### 2.1 The problem as it appeared
+Zed's clangd put red squiggles under every `__asm {` block and then under `#include <stdio.h>` from the Watcom headers, and a yellow one under `#pragma pack`. Tooling noise on every file.
+
+### 2.2 What was done
+clangd was configured globally (`~/Library/Preferences/clangd/config.yaml`) to target 32-bit x86 MSVC, which accepts `__asm {}` blocks, and the older per-project `.clangd` files were removed at Jeremy's request. Details live in Claude's memory note on the clangd fix rather than here.
+
+### 2.3 What was decided, and by whom
+Jeremy set the working rules for Claude in this stretch: no reviews, commits or pushes unless asked ("if i want to push gues what?"). These are in CLAUDE.md and Claude's memory.
+
+**What it adds up to:** an editor that stays quiet about legal Watcom code.
+
+**Sources:** Claude Code sessions 80a502f2, 6fb36332, e4453c40, 279c4299, 5fc5aa60 (7 Dec 2026), in `~/.claude/projects/-Users-jeremythornton-dosbox-cspjst-MOUSELIB-src/`.
+
+---
+
+## 3. Handler or polling: the road to drag and drop (7 Dec 2026, 20:42–21:12)
+
+### 3.1 The problem as it appeared
+Jeremy: "I just want to install a user subroutine that is as fast as possible to gather mouse information." The plan was a driver-called handler that copies the registers into a struct, with a counter that the render loop reads and clears.
+
+### 3.2 What was tried
+Claude (DEBUG) drafted, at Jeremy's request, the whole handler path. None of it is in the repo:
+- **Handler:** `__declspec(naked) __far`. It saves AX, ES and DI, then uses DI as scratch to load ES:DI with `seg`/`offset mouse_state`. That avoids loading DS, and AX stays intact for the event OR. It runs `cld`, ORs the AX event mask into `events`, stores BX, CX, DX, SI and the caller's DI with `stosw`, increments `count`, restores, and returns with `retf`.
+- **`mouse_poll`:** `pushf`/`cli`, `rep movsw` of `MOUSE_STATE_WORDS` (7), then zeroes `events` and `count` using the CX = 0 that `rep` leaves behind, and `popf`. It returns the count.
+- **`mouse_install` / `mouse_uninstall`:** seed the state from fn 03h before the handler goes live, then install with fn 14h (swap), saving the previous handler and mask. A second install only changes the mask with fn 0Ch. Uninstall swaps the saved handler back.
+- **Open points found along the way:** fn 00h/21h silently unregister the handler; uninstall must happen on every exit path (atexit plus INT 23h/24h); fn 14h restore is last-in first-out; the MS version that introduced fn 14h is unverified.
+
+### 3.3 What the hardware and the arithmetic said
+Jeremy asked whether this was the fastest approach. It is not, and Claude first overstated the alternative. The driver's interrupt work happens whether or not a handler is installed. So the real comparison is one far call per event (about 150–200 cycles on an 8088) against one INT 33h per frame (a few hundred cycles). A serial mouse at 1200 baud manages about 40 packets a second, so either method costs under about 1% of a 4.77 MHz 8088. The cost that actually matters is the **driver's cursor redraw inside the IRQ**, so the cursor should be hidden and drawn by the game.
+
+For drag and drop, what matters is **where the button changed**, not where the pointer is now. Fn 03h alone, and the handler as drafted, both lose the press position if the pointer moves within the same frame. Fn 05h/06h latch the position of the last press and release, and their counts, inside the driver.
+
+### 3.4 What was decided, and by whom
+Jeremy: "we'll try using int 33 to poll every loop first." The handler is parked, not abandoned.
+- **Polling set:** 02h/01h hide/show, 07h/08h range (with the 0..639 virtual X of 320-wide modes), 03h, 05h and 06h. 04h, 0Fh and 13h are optional.
+- **If the handler returns:** it gains press/release position latches (`MOUSE_STATE_WORDS` becomes 11).
+
+Jeremy also pointed out that he wrote drag and drop for early Java games, so the generic state machine needed no explaining.
+
+**What it adds up to:** the fastest mouse code on an XT is the code that keeps the driver's cursor out of the interrupt. Beyond that, choose on behaviour: no lost button edges, or simplicity.
+
+**Sources:** Claude Code session a1e18f74-ca2d-4c48-b8c2-776079359d01 (7 Dec 2026, 20:42 onwards); the drafts are in that transcript, and the design summary is on the MOUSELIB Trello "Maybe" card.
+
+---
+
+## 4. Boards (7 Dec 2026, 21:12–21:37)
+
+### 4.1 What happened
+Jeremy gave Claude access to Trello to set up a MOUSELIB board like CGALIB's. Claude searched only for CGALIB, missed the MOUSELIB board Jeremy had already made (https://trello.com/b/Q14Oqc7v/mouselib), and created a duplicate. When Jeremy pointed out his board was empty, the cards were moved across, and Jeremy was asked to close the duplicate (https://trello.com/b/IZm3gwHW), which the connector cannot do.
+
+### 4.2 What the board holds
+- **Done:** fn 00h, 21h, 24h.
+- **Todo:** the polling set (with a test harness owned by Claude).
+- **Backlog:** fn 04h, fn 0Fh/13h, and a timing comparison on the XT.
+- **Maybe:** the handler design.
+
+The CGALIB blitter card's numbered speed run became a checklist, with card art, rotate-right, preshift and paste ticked against the CGALIB repo (`a764f7b`). The "shift right" card moved to Done, with a comment that it was implemented as a rotate rather than the fill shift it specified.
+
+**What it adds up to:** search before you create.
+
+**Sources:** session a1e18f74 (as chapter 3); Trello boards CGALIB (https://trello.com/b/MJ5thSFN/cgalib) and MOUSELIB.
