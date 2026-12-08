@@ -121,7 +121,7 @@ Jeremy objected when Claude flagged that the enum's values overlap the masks' va
 - **Write fn 04h, 07h, 08h** in `mouse_services.c` and `.h` with the agreed signatures: `mouse_set_cursor_position(x, y)`, `mouse_set_horizontal_range(min, max)` and `mouse_set_vertical_range(min, max)`. Until they exist, TEST.exe does not link (three undefined references, and nothing else wrong). Open choice: assert `min <= max` in the library, or leave the swap to the driver.
 - **Run the fn 04h/07h/08h harness** on DOSBox, DOSBox-X and 86Box (MS MOUSE.COM 8.20), and on the XT. Watch the line that sets odd X in mode 4, and the min > max swap, since both depend on the driver.
 - **Commit the uncommitted work:** the ENVLIB and BIOSLIB copies in `src/include` and `src/lib`, the changes to `CMakeLists.txt`, `mouse_version.*` and `test_mouse.c`, and the 0.1.0 bump. Also, separately, the misplaced-message fixes in CGALIB, ENVLIB and MEMLIB, each in its own repo.
-- **Trello:** the fn 04h and fn 07h/08h cards are in Todo, each with a comment giving its signature. The fn 05h/06h card and Claude's 03h/05h/06h harness card were moved to Done.
+- **Trello:** the fn 04h and fn 07h/08h cards are in Doing, both labelled HIGH, each with a comment giving its signature. The fn 05h/06h card and Claude's 03h/05h/06h harness card were moved to Done.
 - After that, the Backlog holds fn 0Fh/13h and the XT timing comparison, and the handler design waits in Maybe.
 
 **Sources:** git log `e72455c`..`5c02ce9` (8 Dec 2026); Claude Code session of 8 Dec 2026 (this chapter's chat).
