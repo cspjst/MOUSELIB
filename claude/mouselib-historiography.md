@@ -98,3 +98,23 @@ The CGALIB blitter card's numbered speed run became a checklist, with card art, 
 **What it adds up to:** search before you create.
 
 **Sources:** session a1e18f74 (as chapter 3); Trello boards CGALIB (https://trello.com/b/MJ5thSFN/cgalib) and MOUSELIB.
+
+---
+
+## 5. The polling set, and 0.1.0 (8 Dec 2026, 19:22–20:52)
+
+### 5.1 What was built
+- Jeremy wrote and committed fn 01h/02h show and hide (`e72455c`), fn 03h position and button status (`edffe31`), and fn 05h/06h press and release info (`5c02ce9`). Fn 05h/06h fill a packed `mouse_action_info_t {count, x, y, button}`. The `button` field holds AX, the driver's current button state, not the state of the button asked about.
+- The button bit masks were renamed `MOUSE_BUTTON_MASK_*`, because the new button-index enum `mouse_button_t` (LEFT = 0, RIGHT = 1, MIDDLE = 2) took the `MOUSE_BUTTON_*` names. The fn 05h/06h parameter ended up as a plain `uint16_t`.
+- Claude wrote the test harness for fn 05h/06h. It checks the counts, that a call clears them, the press and release positions latched during a drag, and that AX is the current button state whichever button BX asks about.
+- Claude also wrote a harness for fn 04h/07h/08h, set position and range, using the signatures agreed with Jeremy. It runs in CGA modes 6 and 4 and checks clamping, that narrowing the range pulls the pointer inside at once, that min > max is swapped, and that fn 00h restores the full range. The library functions themselves are still to be written by Jeremy.
+- To set video modes, ENVLIB 0.0.2 was vendored into `src/include/ENV` and `src/lib/ENV.lib`, with BIOSLIB 0.9.1 alongside because ENV.lib calls it. This uses the same layout as CGALIB. `mouse_version.c` now checks `ENV_VERSION` against `MOUSE_MIN_ENV_VERSION`. At 0.0.x that check can never fail, because the packed `0xMMmm` value leaves out the patch number.
+- In CGALIB, ENVLIB and MEMLIB, each version check's `#pragma message("found ...")` sat after its `#error` and so never printed. They were swapped at Jeremy's request.
+- Jeremy bumped MOUSELIB to **0.1.0**.
+
+### 5.2 What was decided, and by whom
+Jeremy objected when Claude flagged that the enum's values overlap the masks' values, so that passing a mask where a button index belongs compiles silently. His point was that this is how C works, not a defect. The persona in `cspjst/CLAUDE.md` now says: DEBUG doesn't explain the language's facts of life, but does raise design points about the library's API, such as the name clash that led to `MOUSE_BUTTON_MASK_*`. `cspjst/` is not a git repo, so that file stays uncommitted by Jeremy's choice.
+
+**What it adds up to:** the polling set is complete apart from 04h/07h/08h, and MOUSELIB now stands on ENVLIB the same way CGALIB does.
+
+**Sources:** git log `e72455c`..`5c02ce9` (8 Dec 2026); Claude Code session of 8 Dec 2026 (this chapter's chat).
