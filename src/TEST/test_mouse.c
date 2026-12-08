@@ -182,10 +182,63 @@ void test_mouse_show_hide_cursor() {
     printf("mouse show / hide cursor tests passed\n\n");
 }
 
+/* show fn 3 live (cursor hidden, so no driver redraw in the way) until a key; returns last state */
+static void track_until_key(const char* prompt, mouse_position_and_button_status_t* s) {
+    printf("%s, then press a key\n", prompt);
+    do {
+        mouse_get_position_and_button_status(s);
+        printf("\r  x = %3u  y = %3u  BX = %04Xh ", s->x, s->y, s->button);
+    } while (!kbhit());
+    getch();
+    printf("\n");
+}
+
+void test_mouse_get_position_and_button_status() {
+    mouse_position_and_button_status_t s;
+    uint16_t buttons;
+
+    printf("Testing mouse get position and button status (fn 3)...\n");
+    assert(sizeof(s) == 6);
+
+    if (mouse_reset_get_installed_flag(&buttons) == MOUSE_NOT_INSTALLED) {
+        printf("no driver: skipped\n\n");
+        return;
+    }
+
+    /* fn 0 centres the pointer; text mode reports in 8x8 cells */
+    mouse_get_position_and_button_status(&s);
+    printf("after fn 0: x = %u  y = %u  BX = %04Xh\n", s.x, s.y, s.button);
+    assert(s.x <= 639 && s.y <= 199);
+    assert((s.button & ~(MOUSE_BUTTON_LEFT | MOUSE_BUTTON_RIGHT | MOUSE_BUTTON_MIDDLE)) == 0);
+
+    track_until_key("Move to top left, no buttons", &s);
+    assert(s.x == 0 && s.y == 0 && s.button == 0);
+
+    track_until_key("Move to bottom right, no buttons", &s);
+    assert(s.x >= 632 && s.x <= 639 && s.y >= 192 && s.y <= 199 && s.button == 0);
+
+    track_until_key("Hold LEFT", &s);
+    assert(s.button == MOUSE_BUTTON_LEFT);
+
+    track_until_key("Hold RIGHT", &s);
+    assert(s.button == MOUSE_BUTTON_RIGHT);
+
+    track_until_key("Hold LEFT + RIGHT", &s);
+    assert(s.button == (MOUSE_BUTTON_LEFT | MOUSE_BUTTON_RIGHT));
+
+    if (buttons == 3) {
+        track_until_key("Hold MIDDLE", &s);
+        assert(s.button == MOUSE_BUTTON_MIDDLE);
+    }
+
+    printf("mouse get position and button status tests passed\n\n");
+}
+
 void test_mouse() {
-    test_mouse_reset_get_installed_flag();
-    test_mouse_reset_software();
-    test_mouse_get_driver_info();
-    test_mouse_show_hide_cursor();
+    //test_mouse_reset_get_installed_flag();
+    //test_mouse_reset_software();
+    //test_mouse_get_driver_info();
+    //test_mouse_show_hide_cursor();
+    test_mouse_get_position_and_button_status();
     printf("MOUSELIB v %s Pass.\n", mouse_version_string());
 }

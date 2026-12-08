@@ -24,10 +24,13 @@ uint16_t mouse_reset_get_installed_flag(uint16_t* button_count);
 
 // 1   Show Mouse Cursor
 void mouse_show_cursor();
+
 // 2   Hide Mouse Cursor
 void mouse_hide_cursor();
 
 // 3   Get Mouse Position and Button Status
+void mouse_get_position_and_button_status(mouse_position_and_button_status_t* status);
+
 // 4   Set Mouse Cursor Position
 // 5   Get Mouse Button Press Information
 // 6   Get Mouse Button Release Information

@@ -88,6 +88,37 @@ void mouse_hide_cursor() {
 }
 
 /**
+ * INT 33,3 - Get Mouse Position and Button Status
+ * AX = 03
+ * on return:
+ * CX = horizontal (X) position  (0..639)
+ * DX = vertical (Y) position  (0..199)
+ * BX = button status:
+ *
+ * 	|F-8|7|6|5|4|3|2|1|0|  Button Status
+ *  |   | | | | | | | `---- left button (1 = pressed)
+ *	|   | | | | | | `----- right button (1 = pressed)
+ *	`------------------- unused
+ *
+ * @ values returned in CX, DX are the same regardless of video mode
+ */
+void mouse_get_position_and_button_status(mouse_position_and_button_status_t* status) {
+    assert(status);
+    __asm {
+        .8086
+        mov     ax, MOUSE_GET_POSITION_AND_BUTTON_STATUS
+        int     MOUSE_SERVICE
+        les     di,status
+        mov     ax, cx
+        stosw
+        mov     ax, dx
+        stosw
+        mov     ax, bx
+        stosw
+    }
+}
+
+/**
  * INT 33,21 - Reset Mouse Software
  * AX = 0021h
  * on return:
@@ -168,9 +199,11 @@ uint16_t mouse_get_driver_info(mouse_driver_info_t* info) {
         int     MOUSE_SERVICE
         test    bx, bx                      ; unchanged
         jz      END                         ; return AX = 24h
-        lds     di, info
-        mov     [di], bx
-        mov     [di + 2], cx
+        les     di, info
+        mov     ax, bx
+        stosw
+        mov     ax, cx
+        stosw
         xor     ax, ax                      ; success
 END:
     }
