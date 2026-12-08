@@ -1,6 +1,7 @@
 #include "mouse_services.h"
 
 #include "mouse_constants.h"
+#include "mouse_types.h"
 #include <stdint.h>
 #include <assert.h>
 
@@ -108,12 +109,80 @@ void mouse_get_position_and_button_status(mouse_position_and_button_status_t* st
         .8086
         mov     ax, MOUSE_GET_POSITION_AND_BUTTON_STATUS
         int     MOUSE_SERVICE
-        les     di,status
+        les     di, status
         mov     ax, cx
         stosw
         mov     ax, dx
         stosw
         mov     ax, bx
+        stosw
+    }
+}
+
+/**
+ * INT 33,5 - Get Mouse Button Press Information
+ * AX = 5
+ * BX = 0	left button
+ *      1	right button
+ * on return:
+ * BX = count of button presses (0-32767), set to zero after call
+ *	CX = horizontal position at last press
+ *	DX = vertical position at last press
+ *	AX = status:
+ *
+ *		|F-8|7|6|5|4|3|2|1|0|  Button Status
+ *		|   | | | | | | | `---- left button (1 = pressed)
+ *		|   | | | | | | `----- right button (1 = pressed)
+ *		`------------------- unused
+ */
+void mouse_get_button_press_info(mouse_action_info_t* info, uint16_t button) {
+    assert(info);
+    __asm {
+        .8086
+        mov     ax, MOUSE_GET_BUTTON_PRESS_INFORMATION
+        mov     bx, button
+        int     MOUSE_SERVICE
+        les     di, info
+        push    ax
+        mov     ax, bx
+        stosw
+        mov     ax, cx
+        stosw
+        mov     ax, dx
+        stosw
+        pop     ax
+        stosw
+    }
+}
+
+/**
+ * INT 33,6 - Get Mouse Button Release Information
+ * AX = 6
+ *	BX = 0	left button
+ *	     1	right button
+ *
+ *	on return:
+ *	BX = count of button releases (0-32767), set to zero after call
+ *	CX = horizontal position at last release
+ *	DX = vertical position at last release
+ *	AX = status
+ */
+void mouse_get_button_release_info(mouse_action_info_t* info, uint16_t button) {
+    assert(info);
+    __asm {
+        .8086
+        mov     ax, MOUSE_GET_BUTTON_RELEASE_INFORMATION
+        mov     bx, button
+        int     MOUSE_SERVICE
+        les     di, info
+        push    ax
+        mov     ax, bx
+        stosw
+        mov     ax, cx
+        stosw
+        mov     ax, dx
+        stosw
+        pop     ax
         stosw
     }
 }

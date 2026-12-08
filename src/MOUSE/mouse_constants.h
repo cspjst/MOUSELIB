@@ -58,9 +58,9 @@
 #define MOUSE_GET_DRIVER_VERSION_TYPE_IRQ                   0x0024
 
 // BUTTON MASKS BX
-#define MOUSE_BUTTON_LEFT                                   0x0001
-#define MOUSE_BUTTON_RIGHT                                  0x0002
-#define MOUSE_BUTTON_MIDDLE                                 0x0004
+#define MOUSE_BUTTON_MASK_LEFT                                   0x0001
+#define MOUSE_BUTTON_MASK_RIGHT                                  0x0002
+#define MOUSE_BUTTON_MASK_MIDDLE                                 0x0004
 
 // EVENT MASKS CX FOR 0x0C
 #define MOUSE_EVENT_MOVED                                   0x0001

@@ -209,7 +209,7 @@ void test_mouse_get_position_and_button_status() {
     mouse_get_position_and_button_status(&s);
     printf("after fn 0: x = %u  y = %u  BX = %04Xh\n", s.x, s.y, s.button);
     assert(s.x <= 639 && s.y <= 199);
-    assert((s.button & ~(MOUSE_BUTTON_LEFT | MOUSE_BUTTON_RIGHT | MOUSE_BUTTON_MIDDLE)) == 0);
+    assert((s.button & ~(MOUSE_BUTTON_MASK_LEFT | MOUSE_BUTTON_MASK_RIGHT | MOUSE_BUTTON_MASK_MIDDLE)) == 0);
 
     track_until_key("Move to top left, no buttons", &s);
     assert(s.x == 0 && s.y == 0 && s.button == 0);
@@ -218,20 +218,90 @@ void test_mouse_get_position_and_button_status() {
     assert(s.x >= 632 && s.x <= 639 && s.y >= 192 && s.y <= 199 && s.button == 0);
 
     track_until_key("Hold LEFT", &s);
-    assert(s.button == MOUSE_BUTTON_LEFT);
+    assert(s.button == MOUSE_BUTTON_MASK_LEFT);
 
     track_until_key("Hold RIGHT", &s);
-    assert(s.button == MOUSE_BUTTON_RIGHT);
+    assert(s.button == MOUSE_BUTTON_MASK_RIGHT);
 
     track_until_key("Hold LEFT + RIGHT", &s);
-    assert(s.button == (MOUSE_BUTTON_LEFT | MOUSE_BUTTON_RIGHT));
+    assert(s.button == (MOUSE_BUTTON_MASK_LEFT | MOUSE_BUTTON_MASK_RIGHT));
 
     if (buttons == 3) {
         track_until_key("Hold MIDDLE", &s);
-        assert(s.button == MOUSE_BUTTON_MIDDLE);
+        assert(s.button == MOUSE_BUTTON_MASK_MIDDLE);
     }
 
     printf("mouse get position and button status tests passed\n\n");
+}
+
+
+static void wait_key(const char* prompt) {
+    printf("%s, then press a key\n", prompt);
+    getch();
+}
+
+static void get_press(mouse_button_t button, mouse_action_info_t* a) {
+    mouse_get_button_press_info(a, button);
+    printf("  fn 5 BX=%u: AX = %04Xh  count = %u  x = %3u  y = %3u\n",
+           (unsigned)button, a->button, a->count, a->x, a->y);
+}
+
+static void get_release(mouse_button_t button, mouse_action_info_t* a) {
+    mouse_get_button_release_info(a, button);
+    printf("  fn 6 BX=%u: AX = %04Xh  count = %u  x = %3u  y = %3u\n",
+           (unsigned)button, a->button, a->count, a->x, a->y);
+}
+
+void test_mouse_get_button_press_release_info() {
+    mouse_action_info_t a;
+    uint16_t buttons;
+
+    printf("Testing mouse get button press / release info (fn 5 / fn 6)...\n");
+    assert(sizeof(a) == 8);
+
+    /* fn 0 clears the counts left over from earlier tests */
+    if (mouse_reset_get_installed_flag(&buttons) == MOUSE_NOT_INSTALLED) {
+        printf("no driver: skipped\n\n");
+        return;
+    }
+
+    printf("after fn 0, nothing held:\n");
+    get_press(MOUSE_BUTTON_LEFT, &a);    assert(a.count == 0 && a.button == 0);
+    get_release(MOUSE_BUTTON_LEFT, &a);  assert(a.count == 0 && a.button == 0);
+    get_press(MOUSE_BUTTON_RIGHT, &a);   assert(a.count == 0);
+    get_release(MOUSE_BUTTON_RIGHT, &a); assert(a.count == 0);
+
+    /* counts accumulate in the driver between calls; nothing is polled while waiting */
+    wait_key("Click LEFT 3 times");
+    get_press(MOUSE_BUTTON_LEFT, &a);    assert(a.count == 3);
+    get_release(MOUSE_BUTTON_LEFT, &a);  assert(a.count == 3);
+    get_press(MOUSE_BUTTON_RIGHT, &a);   assert(a.count == 0);
+    printf("counts cleared by the call:\n");
+    get_press(MOUSE_BUTTON_LEFT, &a);    assert(a.count == 0);
+    get_release(MOUSE_BUTTON_LEFT, &a);  assert(a.count == 0);
+
+    /* the drag-and-drop case: positions latched at press and release, not where the pointer is now */
+    wait_key("Shove to top left, press LEFT, drag to bottom right, release");
+    get_press(MOUSE_BUTTON_LEFT, &a);
+    assert(a.count == 1 && a.x == 0 && a.y == 0);
+    get_release(MOUSE_BUTTON_LEFT, &a);
+    assert(a.count == 1 && a.x >= 632 && a.x <= 639 && a.y >= 192 && a.y <= 199);
+
+    /* AX is the current button state, whichever button BX asks about */
+    printf("Hold RIGHT down, and while holding it, press a key\n");
+    getch();
+    get_press(MOUSE_BUTTON_LEFT, &a);    assert(a.count == 0 && a.button == MOUSE_BUTTON_MASK_RIGHT);
+    get_press(MOUSE_BUTTON_RIGHT, &a);   assert(a.count == 1 && a.button == MOUSE_BUTTON_MASK_RIGHT);
+    wait_key("Release RIGHT");
+    get_release(MOUSE_BUTTON_RIGHT, &a); assert(a.count == 1 && a.button == 0);
+
+    if (buttons == 3) {
+        wait_key("Click MIDDLE twice");
+        get_press(MOUSE_BUTTON_MIDDLE, &a);   assert(a.count == 2);
+        get_release(MOUSE_BUTTON_MIDDLE, &a); assert(a.count == 2);
+    }
+
+    printf("mouse get button press / release info tests passed\n\n");
 }
 
 void test_mouse() {
@@ -239,6 +309,7 @@ void test_mouse() {
     //test_mouse_reset_software();
     //test_mouse_get_driver_info();
     //test_mouse_show_hide_cursor();
-    test_mouse_get_position_and_button_status();
+    //test_mouse_get_position_and_button_status();
+    test_mouse_get_button_press_release_info();
     printf("MOUSELIB v %s Pass.\n", mouse_version_string());
 }
