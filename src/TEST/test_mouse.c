@@ -9,6 +9,7 @@
 #include <stdio.h>
 #include <stdint.h>
 #include <assert.h>
+#include <conio.h>
 
 #include "../MOUSE/mouse_services.h"
 #include "../MOUSE/mouse_constants.h"
@@ -133,9 +134,58 @@ void test_mouse_get_driver_info() {
     printf("mouse get driver info tests passed\n\n");
 }
 
+/* fn 1/2 return nothing, so visibility is checked by eye: y/n, asserted against expected */
+static void expect_cursor(const char* step, int visible) {
+    int c;
+    printf("%-34s visible? (y/n)\n", step);
+    do {
+        c = getch() | 0x20;
+    } while (c != 'y' && c != 'n');
+    printf("%c\n", c);
+    assert((c == 'y') == visible);
+}
+
+void test_mouse_show_hide_cursor() {
+    uint16_t buttons;
+
+    printf("Testing mouse show / hide cursor (fn 1 / fn 2)...\n");
+
+    if (mouse_reset_get_installed_flag(&buttons) == MOUSE_NOT_INSTALLED) {
+        printf("no driver: skipped\n\n");
+        return;
+    }
+    expect_cursor("fn 0 reset (flag -1)", 0);
+
+    mouse_show_cursor();
+    expect_cursor("show (flag 0)", 1);
+
+    mouse_hide_cursor();
+    expect_cursor("hide (flag -1)", 0);
+
+    /* nested: hides must be balanced by shows */
+    mouse_hide_cursor();
+    mouse_hide_cursor();
+    mouse_show_cursor();
+    expect_cursor("hide x2, show (flag -2)", 0);
+
+    mouse_show_cursor();
+    mouse_show_cursor();
+    expect_cursor("show x2 (flag 0)", 1);
+
+    /* show at 0 is clamped: one hide must hide again */
+    mouse_show_cursor();
+    expect_cursor("extra show (flag stays 0)", 1);
+    mouse_hide_cursor();
+    expect_cursor("hide (flag -1, clamp held)", 0);
+
+    mouse_reset_get_installed_flag(&buttons);
+    printf("mouse show / hide cursor tests passed\n\n");
+}
+
 void test_mouse() {
     test_mouse_reset_get_installed_flag();
     test_mouse_reset_software();
     test_mouse_get_driver_info();
+    test_mouse_show_hide_cursor();
     printf("MOUSELIB v %s Pass.\n", mouse_version_string());
 }

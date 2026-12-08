@@ -6,7 +6,7 @@
 
 /**
  * INT 33,0 - Mouse Reset/Get Mouse Installed Flag
- * (a full hardware reset is slow - it can take a second or more on some drivers)
+ * @note A full hardware reset is slow - it can take a second or more on some drivers
  * AX = 0000h
  * on return:
  *	AX = 0000h  mouse driver not installed
@@ -56,6 +56,34 @@ NMS:    mov     [si], bx                            ; logitech and others return
         jmp     END
 NOVEC:  xor     ax, ax
 END:
+    }
+}
+
+/**
+ * INT 33,1 - Show Mouse Cursor
+ * AX = 01
+ * returns nothing
+ * @note increments the cursor flag;  the cursor is displayed if flag is zero;  default flag value is -1
+ */
+void mouse_show_cursor() {
+    __asm {
+        .8086
+        mov     ax, MOUSE_SHOW_CURSOR
+        int     MOUSE_SERVICE
+    }
+}
+
+/**
+ * INT 33,2 - Hide Mouse Cursor
+ * AX = 02
+ * returns nothing
+ * @note decrements cursor flag; hides cursor if flag is not zero
+ */
+void mouse_hide_cursor() {
+    __asm {
+        .8086
+        mov     ax, MOUSE_HIDE_CURSOR
+        int     MOUSE_SERVICE
     }
 }
 
