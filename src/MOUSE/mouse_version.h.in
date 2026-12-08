@@ -13,7 +13,7 @@
 
 #define MOUSE_VERSION_STRING "@PROJECT_VERSION@"
 
-//#define MOUSE_MIN_BIOS_VERSION 0x0009
+#define MOUSE_MIN_ENV_VERSION 0x0000
 
 /**
 * @brief   Version of MOUSE.LIB as built.

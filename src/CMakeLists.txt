@@ -2,7 +2,7 @@
 cmake_minimum_required(VERSION 3.10)
 
 # Toolchain (DOS / I86 / wcl) comes from cmk.sh -D flags.
-project(MOUSELIB VERSION 0.0.4 LANGUAGES C)
+project(MOUSELIB VERSION 0.1.0 LANGUAGES C)
 
 # Compiler options
 # Reference: https://users.pja.edu.pl/~jms/qnx/help/watcom/compiler-tools/cpopts.html
@@ -24,9 +24,9 @@ add_compile_options(
 
 # Dependencies
 # Vendored copies: include/{ENV,BIOS}/*.h, lib/ENV.lib, lib/BIOS.lib
-#include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include)
-#set(ENV_LIB  ${CMAKE_CURRENT_SOURCE_DIR}/lib/ENV.lib)
-#set(BIOS_LIB ${CMAKE_CURRENT_SOURCE_DIR}/lib/BIOS.lib)
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include)
+set(ENV_LIB  ${CMAKE_CURRENT_SOURCE_DIR}/lib/ENV.lib)
+set(BIOS_LIB ${CMAKE_CURRENT_SOURCE_DIR}/lib/BIOS.lib)  # ENV.lib calls into BIOS.lib
 
 # Sources
 # Library code
@@ -61,10 +61,10 @@ if(MAKE_LIB)
     # CGA.LIB from library code; TEST.exe gets CGA code only via the lib
     add_library(MOUSELIB STATIC ${MOUSE_SOURCES})
     set_target_properties(MOUSELIB PROPERTIES OUTPUT_NAME MOUSE)
-    #add_executable(TEST ${TEST_SOURCES})
-    target_link_libraries(TEST PRIVATE MOUSELIB) # ${ENV_LIB} ${BIOS_LIB})
+    add_executable(TEST ${TEST_SOURCES})
+    target_link_libraries(TEST PRIVATE MOUSELIB ${ENV_LIB} ${BIOS_LIB})
 else()
     # Everything compiled straight into TEST.exe
     add_executable(TEST ${TEST_SOURCES} ${MOUSE_SOURCES})
-    #target_link_libraries(TEST PRIVATE ${ENV_LIB} ${BIOS_LIB})
+    target_link_libraries(TEST PRIVATE ${ENV_LIB} ${BIOS_LIB})
 endif()

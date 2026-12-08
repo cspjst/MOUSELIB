@@ -32,6 +32,7 @@ void mouse_hide_cursor();
 void mouse_get_position_and_button_status(mouse_position_and_button_status_t* status);
 
 // 4   Set Mouse Cursor Position
+void mouse_set_cursor_position(uint16_t min, uint16_t max);
 
 // 5   Get Mouse Button Press Information
 void mouse_get_button_press_info(mouse_action_info_t* info, uint16_t button);
@@ -40,7 +41,11 @@ void mouse_get_button_press_info(mouse_action_info_t* info, uint16_t button);
 void mouse_get_button_release_info(mouse_action_info_t* info, uint16_t button);
 
 // 7   Set Mouse Horizontal Min/Max Position
+void mouse_set_horizontal_range(uint16_t min, uint16_t max);
+
 // 8   Set Mouse Vertical Min/Max Position
+void mouse_set_vertical_range(uint16_t min, uint16_t max);
+
 // 9   Set Mouse Graphics Cursor
 // A   Set Mouse Text Cursor
 // B   Read Mouse Motion Counters

@@ -14,6 +14,7 @@
 #include "../MOUSE/mouse_services.h"
 #include "../MOUSE/mouse_constants.h"
 #include "../MOUSE/mouse_version.h"
+#include "../include/ENV/env_video_mode.h"
 
 #define BX_SENTINEL 0x1234
 
@@ -304,12 +305,100 @@ void test_mouse_get_button_press_release_info() {
     printf("mouse get button press / release info tests passed\n\n");
 }
 
+static void set_pos(uint16_t x, uint16_t y, mouse_position_and_button_status_t* s) {
+    mouse_set_cursor_position(x, y);
+    mouse_get_position_and_button_status(s);
+    printf("  fn 4 (%3u,%3u) -> fn 3 x = %3u  y = %3u\n", x, y, s->x, s->y);
+}
+
+static void set_range(uint16_t x0, uint16_t x1, uint16_t y0, uint16_t y1) {
+    mouse_set_horizontal_range(x0, x1);
+    mouse_set_vertical_range(y0, y1);
+    printf("  fn 7 CX..DX = %u..%u  fn 8 CX..DX = %u..%u\n", x0, x1, y0, y1);
+}
+
+/* non-interactive: fn 4 places the pointer, fn 3 reads back what the driver did with it */
+static void test_range_in_mode(bios_video_mode_t mode) {
+    mouse_position_and_button_status_t s;
+    uint16_t buttons;
+
+    env_set_video_mode(mode);
+    assert(env_get_video_mode() == mode);
+    /* fn 0 after the mode change: the driver takes its default range from the BIOS mode */
+    mouse_reset_get_installed_flag(&buttons);
+    printf("mode %u, default range:\n", (unsigned)mode);
+
+    /* even X is on a step boundary in 320 and 640 wide modes alike */
+    set_pos(100, 50, &s);   assert(s.x == 100 && s.y == 50);
+    /* odd X: modes 4/5 step X by 2, rounding is driver dependent, so only Y is checked */
+    set_pos(101, 51, &s);   assert(s.y == 51);
+    /* fn 4 outside the default range is clamped to it */
+    set_pos(700, 250, &s);  assert(s.x >= 632 && s.x <= 639 && s.y >= 192 && s.y <= 199);
+
+    /* narrowing the range pulls the pointer inside at once, no movement needed */
+    set_range(100, 300, 50, 150);
+    mouse_get_position_and_button_status(&s);
+    printf("  pointer now x = %3u  y = %3u\n", s.x, s.y);
+    assert(s.x == 300 && s.y == 150);
+
+    set_pos(0, 0, &s);      assert(s.x == 100 && s.y == 50);
+    set_pos(639, 199, &s);  assert(s.x == 300 && s.y == 150);
+    set_pos(200, 100, &s);  assert(s.x == 200 && s.y == 100);
+
+    /* min > max: MS driver swaps CX and DX; a clone that doesn't fails here */
+    printf("min > max:\n");
+    set_range(300, 100, 150, 50);
+    set_pos(0, 0, &s);      assert(s.x == 100 && s.y == 50);
+    set_pos(639, 199, &s);  assert(s.x == 300 && s.y == 150);
+
+    /* fn 0 restores the full range for the mode */
+    mouse_reset_get_installed_flag(&buttons);
+    printf("after fn 0:\n");
+    set_pos(0, 0, &s);      assert(s.x == 0 && s.y == 0);
+    set_pos(639, 199, &s);  assert(s.x >= 632 && s.y >= 192);
+}
+
+void test_mouse_set_position_and_range() {
+    mouse_position_and_button_status_t s;
+    uint16_t buttons;
+    bios_video_mode_t old_mode;
+
+    printf("Testing set cursor position (fn 4) and min/max range (fn 7 / fn 8)...\n");
+
+    if (mouse_reset_get_installed_flag(&buttons) == MOUSE_NOT_INSTALLED) {
+        printf("no driver: skipped\n\n");
+        return;
+    }
+
+    old_mode = env_get_video_mode();
+    wait_key("CGA mode 6 (640x200) next");
+    test_range_in_mode(BIOS_CGA_GRAPHICS_MONOCHROME_640X200);
+
+    /* one interactive pass: the box holds against the real mouse, not just fn 4 */
+    set_range(100, 300, 50, 150);
+    track_until_key("Shove to top left", &s);
+    assert(s.x == 100 && s.y == 50);
+    track_until_key("Shove to bottom right", &s);
+    assert(s.x == 300 && s.y == 150);
+    wait_key("mode 6 passed. CGA mode 4 (320x200) next");
+
+    test_range_in_mode(BIOS_CGA_GRAPHICS_4_COLOUR_320X200);
+    wait_key("mode 4 passed");
+
+    /* leave the driver as later tests expect: original mode, full range for it */
+    env_set_video_mode(old_mode);
+    mouse_reset_get_installed_flag(&buttons);
+
+    printf("mouse set position and range tests passed\n\n");
+}
+
 void test_mouse() {
     //test_mouse_reset_get_installed_flag();
     //test_mouse_reset_software();
     //test_mouse_get_driver_info();
     //test_mouse_show_hide_cursor();
     //test_mouse_get_position_and_button_status();
-    test_mouse_get_button_press_release_info();
+    //test_mouse_get_button_press_release_info();
+    test_mouse_set_position_and_range();
     printf("MOUSELIB v %s Pass.\n", mouse_version_string());
 }
