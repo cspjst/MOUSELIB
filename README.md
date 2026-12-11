@@ -5,7 +5,7 @@
 ██║╚██╔╝██║██║   ██║██║   ██║╚════██║██╔══╝  ██║     ██║██╔══██╗
 ██║ ╚═╝ ██║╚██████╔╝╚██████╔╝███████║███████╗███████╗██║██████╔╝
 ╚═╝     ╚═╝ ╚═════╝  ╚═════╝ ╚══════╝╚══════╝╚══════╝╚═╝╚═════╝
- © Jeremy Simon Thornton 2026 v 0.1.0
+ © Jeremy Simon Thornton 2026 v 0.2.0
 ```
 # MOUSELIB
 C99/8086 ASM library for the Microsoft INT 33h mouse driver on 16-bit IBM PC, XT and clones.

@@ -120,6 +120,26 @@ void mouse_get_position_and_button_status(mouse_position_and_button_status_t* st
 }
 
 /**
+ * INT 33,4 - Set Mouse Cursor Position
+ * 	AX = 4
+ *	CX = horizontal position
+ *	DX = vertical position
+ *
+ *	+ default cursor position is at the screen center
+ *	+ the position must be within the range of the current video mode
+ *	+ the position may be rounded to fit screen mode resolution
+ */
+void mouse_set_cursor_position(uint16_t x, uint16_t y) {
+    __asm {
+        .8086
+        mov     cx, x
+        mov     dx, y
+        mov     ax, MOUSE_SET_CURSOR_POSITION
+        int     MOUSE_SERVICE
+    }
+}
+
+/**
  * INT 33,5 - Get Mouse Button Press Information
  * AX = 5
  * BX = 0	left button
@@ -157,7 +177,7 @@ void mouse_get_button_press_info(mouse_action_info_t* info, uint16_t button) {
 
 /**
  * INT 33,6 - Get Mouse Button Release Information
- * AX = 6
+ *  AX = 6
  *	BX = 0	left button
  *	     1	right button
  *
@@ -184,6 +204,35 @@ void mouse_get_button_release_info(mouse_action_info_t* info, uint16_t button) {
         stosw
         pop     ax
         stosw
+    }
+}
+
+/**
+ * INT 33,7 - Set Mouse Horizontal Min/Max Position
+ *  AX = 7
+ *	CX = minimum horizontal position
+ *	DX = maximum horizontal position
+ *
+ *	+ restricts mouse horizontal movement to window
+ *	+ if min value is greater than max value they are swapped
+ */
+void mouse_set_horizontal_range(uint16_t min, uint16_t max) {
+    __asm {
+        .8086
+        mov     cx, min
+        mov     dx, max
+        mov     ax, MOUSE_SET_HORIZONTAL_MIN_MAX_POSITION
+        int     MOUSE_SERVICE
+    }
+}
+
+void mouse_set_vertical_range(uint16_t min, uint16_t max) {
+    __asm {
+        .8086
+        mov     cx, min
+        mov     dx, max
+        mov     ax, MOUSE_SET_VERTICAL_MIN_MAX_POSITION
+        int     MOUSE_SERVICE
     }
 }
 

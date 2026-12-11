@@ -107,6 +107,19 @@ depend:
 	$(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 1
 
 #=============================================================================
+# Target rules for targets named MOUSELIB
+
+# Build rule for target.
+MOUSELIB: .SYMBOLIC
+MOUSELIB: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 -h MOUSELIB
+
+# fast build rule for target.
+MOUSELIB/fast: .SYMBOLIC
+MOUSELIB/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/MOUSELIB.dir/build.make -h CMakeFiles/MOUSELIB.dir/build
+
+#=============================================================================
 # Target rules for targets named TEST
 
 # Build rule for target.
@@ -125,6 +138,7 @@ MOUSE/mouse_services.obj: MOUSE/mouse_services.c.obj
 # target to build an object file
 MOUSE/mouse_services.c.obj: .SYMBOLIC
 MOUSE/mouse_services.c.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/MOUSELIB.dir/build.make -h CMakeFiles/MOUSELIB.dir/MOUSE/mouse_services.c.obj
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/MOUSE/mouse_services.c.obj
 
 MOUSE/mouse_services.i: .SYMBOLIC
@@ -133,6 +147,7 @@ MOUSE/mouse_services.i: MOUSE/mouse_services.c.i
 # target to preprocess a source file
 MOUSE/mouse_services.c.i: .SYMBOLIC
 MOUSE/mouse_services.c.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/MOUSELIB.dir/build.make -h CMakeFiles/MOUSELIB.dir/MOUSE/mouse_services.c.i
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/MOUSE/mouse_services.c.i
 
 MOUSE/mouse_services.s: .SYMBOLIC
@@ -141,6 +156,7 @@ MOUSE/mouse_services.s: MOUSE/mouse_services.c.s
 # target to generate assembly for a file
 MOUSE/mouse_services.c.s: .SYMBOLIC
 MOUSE/mouse_services.c.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/MOUSELIB.dir/build.make -h CMakeFiles/MOUSELIB.dir/MOUSE/mouse_services.c.s
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/MOUSE/mouse_services.c.s
 
 MOUSE/mouse_version.obj: .SYMBOLIC
@@ -149,6 +165,7 @@ MOUSE/mouse_version.obj: MOUSE/mouse_version.c.obj
 # target to build an object file
 MOUSE/mouse_version.c.obj: .SYMBOLIC
 MOUSE/mouse_version.c.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/MOUSELIB.dir/build.make -h CMakeFiles/MOUSELIB.dir/MOUSE/mouse_version.c.obj
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/MOUSE/mouse_version.c.obj
 
 MOUSE/mouse_version.i: .SYMBOLIC
@@ -157,6 +174,7 @@ MOUSE/mouse_version.i: MOUSE/mouse_version.c.i
 # target to preprocess a source file
 MOUSE/mouse_version.c.i: .SYMBOLIC
 MOUSE/mouse_version.c.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/MOUSELIB.dir/build.make -h CMakeFiles/MOUSELIB.dir/MOUSE/mouse_version.c.i
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/MOUSE/mouse_version.c.i
 
 MOUSE/mouse_version.s: .SYMBOLIC
@@ -165,6 +183,7 @@ MOUSE/mouse_version.s: MOUSE/mouse_version.c.s
 # target to generate assembly for a file
 MOUSE/mouse_version.c.s: .SYMBOLIC
 MOUSE/mouse_version.c.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/MOUSELIB.dir/build.make -h CMakeFiles/MOUSELIB.dir/MOUSE/mouse_version.c.s
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/TEST.dir/build.make -h CMakeFiles/TEST.dir/MOUSE/mouse_version.c.s
 
 TEST/test_mouse.obj: .SYMBOLIC
@@ -224,6 +243,7 @@ help:
 	@echo "... depend"
 	@echo "... edit_cache"
 	@echo "... rebuild_cache"
+	@echo "... MOUSELIB"
 	@echo "... TEST"
 	@echo "... MOUSE/mouse_services.obj"
 	@echo "... MOUSE/mouse_services.i"

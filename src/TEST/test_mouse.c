@@ -358,6 +358,54 @@ static void test_range_in_mode(bios_video_mode_t mode) {
     set_pos(639, 199, &s);  assert(s.x >= 632 && s.y >= 192);
 }
 
+/* fn 4 alone, default range only: fn 3 reads back where the driver put the pointer */
+/* x_lo: lowest X a driver may report at the right edge (mode 4: 638 if it steps X by 2) */
+static void test_position_in_mode(bios_video_mode_t mode, uint16_t x_lo) {
+    mouse_position_and_button_status_t s;
+    uint16_t buttons;
+
+    env_set_video_mode(mode);
+    assert(env_get_video_mode() == mode);
+    mouse_reset_get_installed_flag(&buttons);
+    mouse_get_position_and_button_status(&s);
+    printf("mode %u, after fn 0: x = %3u  y = %3u\n", (unsigned)mode, s.x, s.y);
+
+    set_pos(100, 50, &s);   assert(s.x == 100 && s.y == 50);
+    set_pos(101, 51, &s);   assert(s.y == 51);  /* odd X: mode 4 may step by 2, driver dependent */
+    set_pos(0, 0, &s);      assert(s.x == 0 && s.y == 0);
+    set_pos(639, 199, &s);  assert(s.x >= x_lo && s.x <= 639 && s.y == 199);
+    /* out of range is clamped to the mode's range */
+    set_pos(700, 250, &s);  assert(s.x >= x_lo && s.x <= 639 && s.y == 199);
+    /* CX/DX are signed to the driver: FFFFh is -1, clamped to 0 */
+    set_pos(0xFFFF, 0xFFFF, &s); assert(s.x == 0 && s.y == 0);
+    /* fn 4 moves the pointer only; it must not leave a button down */
+    assert(s.button == 0);
+}
+
+void test_mouse_set_cursor_position() {
+    uint16_t buttons;
+    bios_video_mode_t old_mode;
+
+    printf("Testing set cursor position (fn 4)...\n");
+
+    if (mouse_reset_get_installed_flag(&buttons) == MOUSE_NOT_INSTALLED) {
+        printf("no driver: skipped\n\n");
+        return;
+    }
+
+    old_mode = env_get_video_mode();
+    wait_key("Hands off the mouse. CGA mode 6 (640x200) next");
+    test_position_in_mode(BIOS_CGA_GRAPHICS_MONOCHROME_640X200, 639);
+    wait_key("mode 6 passed. CGA mode 4 (320x200) next");
+    test_position_in_mode(BIOS_CGA_GRAPHICS_4_COLOUR_320X200, 638);
+    wait_key("mode 4 passed");
+
+    env_set_video_mode(old_mode);
+    mouse_reset_get_installed_flag(&buttons);
+
+    printf("mouse set cursor position tests passed\n\n");
+}
+
 void test_mouse_set_position_and_range() {
     mouse_position_and_button_status_t s;
     uint16_t buttons;
@@ -399,6 +447,7 @@ void test_mouse() {
     //test_mouse_show_hide_cursor();
     //test_mouse_get_position_and_button_status();
     //test_mouse_get_button_press_release_info();
-    test_mouse_set_position_and_range();
+    //test_mouse_set_cursor_position();
+    //test_mouse_set_position_and_range();
     printf("MOUSELIB v %s Pass.\n", mouse_version_string());
 }

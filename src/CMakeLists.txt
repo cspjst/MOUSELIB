@@ -2,7 +2,7 @@
 cmake_minimum_required(VERSION 3.10)
 
 # Toolchain (DOS / I86 / wcl) comes from cmk.sh -D flags.
-project(MOUSELIB VERSION 0.1.0 LANGUAGES C)
+project(MOUSELIB VERSION 0.2.0 LANGUAGES C)
 
 # Compiler options
 # Reference: https://users.pja.edu.pl/~jms/qnx/help/watcom/compiler-tools/cpopts.html
@@ -55,7 +55,7 @@ configure_file(
 )
 
 # Build mode options
-#set(MAKE_LIB ON)  # Comment out to build TEST.exe only
+set(MAKE_LIB ON)  # Comment out to build TEST.exe only
 
 if(MAKE_LIB)
     # CGA.LIB from library code; TEST.exe gets CGA code only via the lib
