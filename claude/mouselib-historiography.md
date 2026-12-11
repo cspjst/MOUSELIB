@@ -126,3 +126,23 @@ Jeremy objected when Claude flagged that the enum's values overlap the masks' va
 - After that, the Backlog holds fn 0Fh/13h and the XT timing comparison, and the handler design waits in Maybe.
 
 **Sources:** git log `e72455c`..`5c02ce9` (8 Dec 2026); Claude Code session of 8 Dec 2026 (this chapter's chat).
+
+---
+
+## 6. Position and range (11 Dec 2026)
+
+### 6.1 What was built
+- Jeremy wrote fn 04h `mouse_set_cursor_position(x, y)` and fn 07h/08h `mouse_set_horizontal_range` / `mouse_set_vertical_range(min, max)`. He also renamed the fn 04h prototype parameters to `(x, y)` and bumped the version to 0.1.2. None of this was committed yet when this chapter was written.
+- The library does not check `min <= max`: the fn 07h/08h comments leave the swap to the driver, and the harness confirms the driver does it.
+- Claude split out a test for fn 04h on its own, `test_mouse_set_cursor_position()`, so fn 04h could be tested before fn 07h/08h existed. It runs in CGA modes 6 and 4, keeps to the default range, and checks exact placement, clamping, and FFFFh being taken as -1 and clamped to 0.
+
+### 6.2 What the driver said
+- In mode 4 the driver under test kept full 0..639 X precision: fn 04h at 101 came back as 101, and 639 as 639. The first version of the test expected X to step by 2 and assumed 638 at the right edge, and it failed on that assert. The test now accepts 638..639 in mode 4. Which driver this was (DOSBox built-in or MOUSE.COM) was not recorded. 86Box with MS 8.20 may still step by 2.
+- Fn 04h, and the combined fn 04h/07h/08h test, then passed in both modes. The range checks covered: narrowing the range pulls the pointer inside at once, fn 04h is clamped to the box, min > max is swapped, fn 00h restores the full range, and the box holds against the real mouse in mode 6.
+
+### 6.3 Trello
+The fn 04h and fn 07h/08h cards moved to Done, each with a comment on what passed. Todo and Doing are now empty. The Backlog holds fn 0Fh/13h and the XT timing comparison, and the handler design waits in Maybe.
+
+**What it adds up to:** the polling set and pointer placement are complete, which is everything CGALIB needs for drag and drop of cards.
+
+**Sources:** Claude Code session of 11 Dec 2026 (this chapter's chat); Trello MOUSELIB board.
