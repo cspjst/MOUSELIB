@@ -143,6 +143,9 @@ Jeremy objected when Claude flagged that the enum's values overlap the masks' va
 ### 6.3 Trello
 The fn 04h and fn 07h/08h cards moved to Done, each with a comment on what passed. Todo and Doing are now empty. The Backlog holds fn 0Fh/13h and the XT timing comparison, and the handler design waits in Maybe.
 
+### 6.4 0.2.0, and the first MOUSE.lib
+Jeremy first bumped the version to 0.1.2. Claude advised against calling it 1.0. The library had not yet been run on 86Box (MS 8.20) or on the XT, and CGALIB's drag and drop had not yet put the API under real use. Claude suggested 0.2.0 instead: new functions call for a minor bump, and the packed `MOUSE_VERSION` (`0xMMmm`) can't tell patch levels apart. Jeremy set **0.2.0** and built `bin/MOUSE.lib` (10,752 bytes, 11 Dec 2026 21:11) alongside TEST.exe. The only diagnostics were W107 "missing return value" on fn 00h, 21h and 24h, which return their value in AX from `__asm`. The bar set for 1.0.0: all four test targets pass, and CGALIB's card drag works without any change to the MOUSELIB API.
+
 **What it adds up to:** the polling set and pointer placement are complete, which is everything CGALIB needs for drag and drop of cards.
 
 **Sources:** Claude Code session of 11 Dec 2026 (this chapter's chat); Trello MOUSELIB board.
