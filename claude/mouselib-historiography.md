@@ -41,7 +41,7 @@ Jeremy's conventions, recorded in CLAUDE.md: pointer parameters are asserted non
 Zed's clangd put red squiggles under every `__asm {` block and then under `#include <stdio.h>` from the Watcom headers, and a yellow one under `#pragma pack`. Tooling noise on every file.
 
 ### 2.2 What was done
-clangd was configured globally (`~/Library/Preferences/clangd/config.yaml`) to target 32-bit x86 MSVC, which accepts `__asm {}` blocks, and the older per-project `.clangd` files were removed at Jeremy's request. Details live in Claude's memory note on the clangd fix rather than here.
+clangd was configured globally (`~/Library/Preferences/clangd/config.yaml`) to target 32-bit x86 MSVC, which accepts `__asm {}` blocks, and the older per-project `.clangd` files were removed at Jeremy's request. Details live in `claude/mouselib-notes.md` (Editor setup) rather than here. *(Corrected 13 Dec 2026: until then they were in Claude Code's private memory note on the clangd fix, which was cleared.)*
 
 ### 2.3 What was decided, and by whom
 Jeremy set the working rules for Claude in this stretch: no reviews, commits or pushes unless asked ("if i want to push gues what?"). These are in CLAUDE.md and Claude's memory.
