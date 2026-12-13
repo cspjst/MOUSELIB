@@ -15,7 +15,7 @@ Owner: Jeremy; Claude keeps it current at the end of each session. Read `claude/
 ## Process
 
 - No project-bootstrap (WELFARE, stakeholders, departments) for MOUSELIB: Jeremy judged it too heavy for a small INT 33h library. The historiography is the only process.
-- 7 Dec 2026: Jeremy allowed Claude to commit and push its own files under `claude/` without asking, so its notes don't sit uncommitted (only `claude/` paths, never other changes). The agreement of 13 Dec 2026 says Claude doesn't commit or push unless asked; which applies is Jeremy's call, so until he says, ask.
+- 7 Dec 2026: Jeremy allowed Claude to commit and push its own files under `claude/` without asking. Dropped 13 Dec 2026, Jeremy: "drop it, always ask". Claude asks before committing or pushing anything, `claude/` files included.
 
 ## Editor setup (Zed and clangd, 7 Dec 2026)
 
