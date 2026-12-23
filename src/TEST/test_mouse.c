@@ -445,7 +445,7 @@ void test_mouse() {
     //test_mouse_reset_software();
     //test_mouse_get_driver_info();
     //test_mouse_show_hide_cursor();
-    //test_mouse_get_position_and_button_status();
+    test_mouse_get_position_and_button_status();
     //test_mouse_get_button_press_release_info();
     //test_mouse_set_cursor_position();
     //test_mouse_set_position_and_range();
