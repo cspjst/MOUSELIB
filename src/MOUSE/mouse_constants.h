@@ -8,8 +8,8 @@
 * @note 0x11 and 0x12 are omitted
 * - they are vendor-specific extensions (e.g. PC Mouse) and not part of the Microsoft API
 */
-#ifndef MOUSE_SERVICES_CONSTANTS_H
-#define MOUSE_SERVICES_CONSTANTS_H
+#ifndef MOUSE_CONSTANTS_H
+#define MOUSE_CONSTANTS_H
 
 #define MOUSE_SERVICE                                       0x33
 

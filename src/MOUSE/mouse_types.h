@@ -1,3 +1,7 @@
+/**
+ *  @author      Jeremy Simon Thornton
+ *  @copyright   2026 Jeremy Simon Thornton
+ */
 #ifndef MOUSE_TYPES_H
 #define MOUSE_TYPES_H
 

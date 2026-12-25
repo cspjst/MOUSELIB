@@ -1,3 +1,7 @@
+/**
+ *  @author      Jeremy Simon Thornton
+ *  @copyright   2026 Jeremy Simon Thornton
+ */
 #include "mouse_services.h"
 
 #include "mouse_constants.h"
@@ -10,13 +14,13 @@
  * @note A full hardware reset is slow - it can take a second or more on some drivers
  * AX = 0000h
  * on return:
- *	AX = 0000h  mouse driver not installed
- *	     FFFFh  mouse driver installed
- *	BX = button count, but not reliably a plain number:
- *	     FFFFh  two buttons (Microsoft driver)
- *	     0000h  other than two buttons (Microsoft driver)
- *	     0002h  two buttons (some later/compatible drivers)
- *	     0003h  three buttons (Mouse Systems, Logitech, CuteMouse with 3-button mouse)
+ *  AX = 0000h  mouse driver not installed
+ *       FFFFh  mouse driver installed
+ *  BX = button count, but not reliably a plain number:
+ *       FFFFh  two buttons (Microsoft driver)
+ *       0000h  other than two buttons (Microsoft driver)
+ *       0002h  two buttons (some later/compatible drivers)
+ *       0003h  three buttons (Mouse Systems, Logitech, CuteMouse with 3-button mouse)
  *
  * @note history:
  * + 1982: Mouse Systems PC Mouse, the first PC mouse; 3 buttons, optical, own protocol
@@ -32,6 +36,7 @@
  * + vertical mickey to pixel ratio (16 to 8)
  * + max width and height are set to maximum for video mode
  */
+#pragma disable_message(107)    // the result is left in AX/AL by the __asm block
 uint16_t mouse_reset_get_installed_flag(uint16_t* button_count) {
     // __watcall returns AX
     assert(button_count);
@@ -59,6 +64,7 @@ NOVEC:  xor     ax, ax
 END:
     }
 }
+#pragma enable_message(107)
 
 /**
  * INT 33,1 - Show Mouse Cursor
@@ -96,10 +102,10 @@ void mouse_hide_cursor() {
  * DX = vertical (Y) position  (0..199)
  * BX = button status:
  *
- * 	|F-8|7|6|5|4|3|2|1|0|  Button Status
+ *  |F-8|7|6|5|4|3|2|1|0|  Button Status
  *  |   | | | | | | | `---- left button (1 = pressed)
- *	|   | | | | | | `----- right button (1 = pressed)
- *	`------------------- unused
+ *  |   | | | | | | `----- right button (1 = pressed)
+ *  `------------------- unused
  *
  * @ values returned in CX, DX are the same regardless of video mode
  */
@@ -121,13 +127,13 @@ void mouse_get_position_and_button_status(mouse_position_and_button_status_t* st
 
 /**
  * INT 33,4 - Set Mouse Cursor Position
- * 	AX = 4
- *	CX = horizontal position
- *	DX = vertical position
+ *  AX = 4
+ *  CX = horizontal position
+ *  DX = vertical position
  *
- *	+ default cursor position is at the screen center
- *	+ the position must be within the range of the current video mode
- *	+ the position may be rounded to fit screen mode resolution
+ *  + default cursor position is at the screen center
+ *  + the position must be within the range of the current video mode
+ *  + the position may be rounded to fit screen mode resolution
  */
 void mouse_set_cursor_position(uint16_t x, uint16_t y) {
     __asm {
@@ -142,18 +148,18 @@ void mouse_set_cursor_position(uint16_t x, uint16_t y) {
 /**
  * INT 33,5 - Get Mouse Button Press Information
  * AX = 5
- * BX = 0	left button
- *      1	right button
+ * BX = 0   left button
+ *      1   right button
  * on return:
  * BX = count of button presses (0-32767), set to zero after call
- *	CX = horizontal position at last press
- *	DX = vertical position at last press
- *	AX = status:
+ *  CX = horizontal position at last press
+ *  DX = vertical position at last press
+ *  AX = status:
  *
- *		|F-8|7|6|5|4|3|2|1|0|  Button Status
- *		|   | | | | | | | `---- left button (1 = pressed)
- *		|   | | | | | | `----- right button (1 = pressed)
- *		`------------------- unused
+ *      |F-8|7|6|5|4|3|2|1|0|  Button Status
+ *      |   | | | | | | | `---- left button (1 = pressed)
+ *      |   | | | | | | `----- right button (1 = pressed)
+ *      `------------------- unused
  */
 void mouse_get_button_press_info(mouse_action_info_t* info, uint16_t button) {
     assert(info);
@@ -178,14 +184,14 @@ void mouse_get_button_press_info(mouse_action_info_t* info, uint16_t button) {
 /**
  * INT 33,6 - Get Mouse Button Release Information
  *  AX = 6
- *	BX = 0	left button
- *	     1	right button
+ *  BX = 0  left button
+ *       1  right button
  *
- *	on return:
- *	BX = count of button releases (0-32767), set to zero after call
- *	CX = horizontal position at last release
- *	DX = vertical position at last release
- *	AX = status
+ *  on return:
+ *  BX = count of button releases (0-32767), set to zero after call
+ *  CX = horizontal position at last release
+ *  DX = vertical position at last release
+ *  AX = status
  */
 void mouse_get_button_release_info(mouse_action_info_t* info, uint16_t button) {
     assert(info);
@@ -210,11 +216,11 @@ void mouse_get_button_release_info(mouse_action_info_t* info, uint16_t button) {
 /**
  * INT 33,7 - Set Mouse Horizontal Min/Max Position
  *  AX = 7
- *	CX = minimum horizontal position
- *	DX = maximum horizontal position
+ *  CX = minimum horizontal position
+ *  DX = maximum horizontal position
  *
- *	+ restricts mouse horizontal movement to window
- *	+ if min value is greater than max value they are swapped
+ *  + restricts mouse horizontal movement to window
+ *  + if min value is greater than max value they are swapped
  */
 void mouse_set_horizontal_range(uint16_t min, uint16_t max) {
     __asm {
@@ -240,13 +246,13 @@ void mouse_set_vertical_range(uint16_t min, uint16_t max) {
  * INT 33,21 - Reset Mouse Software
  * AX = 0021h
  * on return:
- *	AX = FFFFh  mouse driver installed and software reset performed
- *	     0021h  function not supported, or no driver (AX unchanged)
- *	BX = button count, same conventions as INT 33,0:
- *	     FFFFh  two buttons (Microsoft driver)
- *	     0002h  two buttons (some later/compatible drivers)
- *	     0003h  three buttons (Mouse Systems, Logitech, CuteMouse with 3-button mouse)
- *	     BX is undefined when AX = 0021h
+ *  AX = FFFFh  mouse driver installed and software reset performed
+ *       0021h  function not supported, or no driver (AX unchanged)
+ *  BX = button count, same conventions as INT 33,0:
+ *       FFFFh  two buttons (Microsoft driver)
+ *       0002h  two buttons (some later/compatible drivers)
+ *       0003h  three buttons (Mouse Systems, Logitech, CuteMouse with 3-button mouse)
+ *       BX is undefined when AX = 0021h
  *
  * @note history:
  * + introduced with Microsoft Mouse driver 6.0 (1986)
@@ -262,6 +268,7 @@ void mouse_set_vertical_range(uint16_t min, uint16_t max) {
  * + vertical mickey to pixel ratio (16 to 8)
  * + max width and height are set to maximum for video mode
  */
+#pragma disable_message(107)    // the result is left in AX/AL by the __asm block
 uint16_t mouse_reset_software(uint16_t* button_count) {
     assert(button_count);
     __asm{
@@ -286,28 +293,30 @@ NOVEC:
 END:
     }
 }
+#pragma enable_message(107)
 
 /**
  * INT 33,24 - Get Driver Version, Mouse Type & IRQ Number
  * AX = 0024h
  * on return:
- *	BH = major version
- *	BL = minor version (BCD, e.g. BX = 0820h is 8.20)
- *	CH = mouse type:
- *	     1  bus
- *	     2  serial
- *	     3  InPort
- *	     4  PS/2
- *	     5  HP
- *	CL = IRQ number:
- *	     0     PS/2
- *	     2..7  bus, serial, InPort, HP
- *	BX, CX unchanged if not supported
+ *  BH = major version
+ *  BL = minor version (BCD, e.g. BX = 0820h is 8.20)
+ *  CH = mouse type:
+ *       1  bus
+ *       2  serial
+ *       3  InPort
+ *       4  PS/2
+ *       5  HP
+ *  CL = IRQ number:
+ *       0     PS/2
+ *       2..7  bus, serial, InPort, HP
+ *  BX, CX unchanged if not supported
  *
  * @note history:
  * + introduced with Microsoft Mouse driver 6.26
  * + INT 33,21 unsupported implies INT 33,24 unsupported, but not the reverse (6.0 to 6.25)
  */
+#pragma disable_message(107)    // the result is left in AX/AL by the __asm block
 uint16_t mouse_get_driver_info(mouse_driver_info_t* info) {
     assert(info);
     __asm {
@@ -326,3 +335,4 @@ uint16_t mouse_get_driver_info(mouse_driver_info_t* info) {
 END:
     }
 }
+#pragma enable_message(107)

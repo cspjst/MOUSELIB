@@ -1,3 +1,7 @@
+/**
+ *  @author      Jeremy Simon Thornton
+ *  @copyright   2026 Jeremy Simon Thornton
+ */
 #ifndef MOUSE_VERSION_H
 #define MOUSE_VERSION_H
 
@@ -27,7 +31,7 @@ unsigned int mouse_version();
 /**
 * @brief   Full version string of MOUSE.LIB as built, e.g. "1.2.3".
 *
-* Includes the patch number, which MOUSE_version() omits.
+* Includes the patch number, which mouse_version() omits.
 */
 const char* mouse_version_string();
 
