@@ -4,7 +4,7 @@ Owner: Jeremy; Claude keeps it current at the end of each session. Read `claude/
 
 ## Audit (24 Dec 2026)
 
-Audit against `claude/retrolib-new-repo.md` (Claude, at Jeremy's request, 24 Dec 2026); uncommitted until Jeremy reviews it.
+Audit against `claude/retrolib-new-repo.md` (Claude, at Jeremy's request, 24 Dec 2026); committed 25 Dec.
 - `MAKE_LIB` is an option, default OFF as before
 - `@author` added to 7 files
 - doc typo: `MOUSE_version()` is `mouse_version()` in mouse_version.h.in
